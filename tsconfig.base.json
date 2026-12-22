@@ -14,6 +14,7 @@
       "@cursorless/command-visualizer": ["./packages/command-visualizer"],
       "@cursorless/lib-cheatsheet": ["./packages/lib-cheatsheet"],
       "@cursorless/lib-common": ["./packages/lib-common"],
+      "@cursorless/lib-embed": ["./packages/lib-embed"],
       "@cursorless/lib-engine": ["./packages/lib-engine"],
       "@cursorless/lib-neovim-common": ["./packages/lib-neovim-common"],
       "@cursorless/lib-neovim-registry": ["./packages/lib-neovim-registry"],

@@ -1,0 +1,26 @@
+{
+  "name": "@cursorless/lib-embed",
+  "version": "0.1.0",
+  "description": "The Cursorless engine for any JavaScript host (web page, Electron, worker, Node): an in-memory editor session, hat drawing and a small phrase grammar",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dom": "./src/dom.ts",
+    "./dist/index.js": "./dist/index.js",
+    "./dist/dom.js": "./dist/dom.js"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
+    "build": "esbuild ./src/index.ts ./src/dom.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --minify --sourcemap --outdir=./dist"
+  },
+  "dependencies": {
+    "@cursorless/command-visualizer": "workspace:*",
+    "@cursorless/lib-common": "workspace:*",
+    "@cursorless/lib-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
