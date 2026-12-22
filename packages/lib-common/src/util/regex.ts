@@ -82,5 +82,5 @@ export function getLeadingWhitespace(text: string): string {
 }
 
 export function getTrailingWhitespace(text: string): string {
-  return text.match(/\s+$/u)?.[0] ?? "";
+  return text.slice(text.trimEnd().length);
 }
