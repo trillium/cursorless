@@ -51,12 +51,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        # Intel, because GitHub often never assigns an arm64 macOS runner to the job
+        os: [macos-26-intel, ubuntu-latest, windows-latest]
         app_version: [stable]
         include:
           - os: ubuntu-latest
             app_version: legacy
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     env:
       APP_VERSION: ${{ matrix.app_version }}
       VSCODE_CRASH_DIR: ${{ github.workspace }}/artifacts/dumps
