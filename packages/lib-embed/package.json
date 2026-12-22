@@ -13,7 +13,7 @@
   "scripts": {
     "typecheck": "tsc",
     "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
-    "build": "esbuild ./src/index.ts ./src/dom.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --minify --sourcemap --outdir=./dist"
+    "build": "rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --minify --sourcemap --outdir=./dist"
   },
   "dependencies": {
     "@cursorless/command-visualizer": "workspace:*",
