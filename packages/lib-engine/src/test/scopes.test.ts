@@ -25,7 +25,11 @@ import {
   serializeScopeFixture,
 } from "../testUtil/serializeScopeFixture";
 
-suite("Scope test cases", () => {
+suite("Scope test cases", function () {
+  // The first case of a language also loads its grammar, which takes more than
+  // Mocha's default 2 seconds for Swift on an Intel macOS runner
+  this.timeout(10_000);
+
   const testPaths = getScopeTestPathsRecursively();
   let testEnvironment: TestEnvironment;
 
