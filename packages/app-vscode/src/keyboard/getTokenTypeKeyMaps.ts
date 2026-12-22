@@ -49,7 +49,7 @@ export function getTokenTypeKeyMaps(
       transformActionDescriptor(value, simpleKeyboardActionNames),
     ),
     wrap: config.getTokenKeyMap("wrap", "action", (value) =>
-      transformActionDescriptor(value, ["wrap"]),
+      transformActionDescriptor(value, ["wrap", "rewrap"]),
     ),
 
     // misc config section
@@ -72,6 +72,7 @@ export function getTokenTypeKeyMaps(
     // modifier config section
     every: config.getTokenKeyMap("every", "modifier", only("every")),
     nextPrev: config.getTokenKeyMap("nextPrev", "modifier", only("nextPrev")),
+    ordinal: config.getTokenKeyMap("ordinal", "modifier", only("ordinal")),
     headTail: config.getTokenKeyMap(
       "headTail",
       "modifier",
