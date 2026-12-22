@@ -7,10 +7,11 @@ and commands without VS Code.
 
 ## Entry points
 
-| Import                      | What                                                                                                                         | Needs                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `@cursorless/lib-embed`     | `createSession`, hat data (`hatCss`, `hatSvg`, `hatColor`, `hatShapes`, `hatsByLine`, `defaultHatStyles`), `phraseToCommand` | nothing: no DOM, no Node APIs              |
-| `@cursorless/lib-embed/dom` | `hatElement`, `renderLine`: draw hats into elements                                                                          | a `Document` you pass in (no globals read) |
+| Import                       | What                                                                                                                         | Needs                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `@cursorless/lib-embed`      | `createSession`, hat data (`hatCss`, `hatSvg`, `hatColor`, `hatShapes`, `hatsByLine`, `defaultHatStyles`), `phraseToCommand` | nothing: no DOM, no Node APIs              |
+| `@cursorless/lib-embed/hats` | The hat data above on its own, so a page that only draws hats does not load the engine                                       | nothing: no DOM, no Node APIs              |
+| `@cursorless/lib-embed/dom`  | `hatElement`, `renderLine`: draw hats into elements                                                                          | a `Document` you pass in (no globals read) |
 
 - `createSession(text, { hatStyles?, cursor? })` starts `lib-engine` on one
   plaintext document (`FakeIDE` + `InMemoryTextEditor`) and allocates hats.

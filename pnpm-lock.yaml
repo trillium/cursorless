@@ -283,6 +283,9 @@ importers:
       '@cursorless/command-visualizer':
         specifier: workspace:*
         version: link:../command-visualizer
+      '@cursorless/lib-embed':
+        specifier: workspace:*
+        version: link:../lib-embed
       '@cursorless/lib-node-common':
         specifier: workspace:*
         version: link:../lib-node-common
