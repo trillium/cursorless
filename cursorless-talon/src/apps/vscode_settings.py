@@ -37,8 +37,7 @@ class Actions:
 
         if default_value is not None:
             return settings.get(key, default_value)
-        else:
-            return settings[key]
+        return settings[key]
 
     @staticmethod
     def vscode_get_setting_with_fallback(
@@ -82,6 +81,7 @@ class MacUserActions:
         return pick_path(
             [
                 application_support / "Code/User/settings.json",
+                application_support / "Code - Insiders/User/settings.json",
                 application_support / "VSCodium/User/settings.json",
             ]
         )
@@ -97,6 +97,7 @@ class LinuxUserActions:
         return pick_path(
             [
                 xdg_config_home / "Code/User/settings.json",
+                xdg_config_home / "Code - Insiders/User/settings.json",
                 xdg_config_home / "VSCodium/User/settings.json",
                 xdg_config_home / "Code - OSS/User/settings.json",
                 xdg_config_home / "Cursor/User/settings.json",
@@ -115,6 +116,7 @@ class WindowsUserActions:
         return pick_path(
             [
                 appdata / "Code/User/settings.json",
+                appdata / "Code - Insiders/User/settings.json",
                 appdata / "VSCodium/User/settings.json",
             ]
         )

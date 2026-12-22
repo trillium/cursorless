@@ -5,6 +5,7 @@
 /packages/*/out/
 /packages/*/dist/
 /packages/app-web-docs/.docusaurus/
+/packages/app-web-docs/static/img/commands/
 /packages/app-neovim/cursorless.nvim/node/cursorless-neovim/
 /packages/app-neovim/cursorless.nvim/node/test-runner/
 /packages/*/tsconfig.tsbuildinfo
@@ -16,3 +17,7 @@ node_modules/
 *.vsix
 .DS_Store
 .luacheckcache
+
+# Neovim symlinks
+/packages/app-neovim/cursorless.nvim/node/cursorless-neovim
+/packages/app-neovim/cursorless.nvim/node/test-runner

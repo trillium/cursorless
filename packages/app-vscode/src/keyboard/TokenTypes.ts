@@ -27,6 +27,7 @@ export interface SectionTypes {
 }
 type ModifierType =
   | "nextPrev"
+  | "ordinal"
   | "every"
   | "interiorOnly"
   | "excludeInterior"
@@ -67,7 +68,7 @@ export interface TokenTypeValueMap {
 
   // action config section
   simpleAction: SimpleKeyboardActionDescriptor;
-  wrap: SpecificKeyboardActionDescriptor<"wrap">;
+  wrap: SpecificKeyboardActionDescriptor<"wrap" | "rewrap">;
 
   // misc config section
   targetingMode: "makeRange" | "makeVerticalRange" | "makeList";
@@ -76,6 +77,7 @@ export interface TokenTypeValueMap {
 
   // modifier config section
   nextPrev: "nextPrev";
+  ordinal: "ordinal";
   every: "every";
   headTail: "extendThroughStartOf" | "extendThroughEndOf";
   simpleModifier: "interiorOnly" | "excludeInterior";

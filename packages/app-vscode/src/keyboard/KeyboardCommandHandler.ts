@@ -7,7 +7,8 @@ import type {
   PartialMark,
   SurroundingPairName,
 } from "@cursorless/lib-common";
-import { surroundingPairsDelimiters } from "@cursorless/lib-engine";
+import { pairedDelimiterReferences } from "@cursorless/lib-common";
+import { getPairedDelimiterCommandName } from "./getPairedDelimiterCommandName";
 import type {
   SimpleKeyboardActionDescriptor,
   SpecificKeyboardActionDescriptor,
@@ -88,13 +89,16 @@ export class KeyboardCommandHandler {
     actionDescriptor,
     delimiter,
   }: WrapActionArg) {
-    const [left, right] = surroundingPairsDelimiters[delimiter]!;
+    const delimiters = pairedDelimiterReferences[delimiter].delimiters;
+    if (delimiters == null) {
+      throw new Error(`Unknown surrounding pair delimiters for '${delimiter}'`);
+    }
     await this.targeted.performActionOnTarget(
       (target) => ({
-        name: "wrapWithPairedDelimiter",
+        name: getPairedDelimiterCommandName(actionDescriptor.actionId),
         target,
-        left,
-        right,
+        left: delimiters[0],
+        right: delimiters[1],
       }),
       actionDescriptor,
     );
@@ -130,6 +134,6 @@ interface DecoratedMarkArg {
 }
 
 interface WrapActionArg {
-  actionDescriptor: SpecificKeyboardActionDescriptor<"wrap">;
+  actionDescriptor: SpecificKeyboardActionDescriptor<"wrap" | "rewrap">;
   delimiter: SurroundingPairName;
 }
