@@ -52,6 +52,17 @@ export class LanguageDefinitionsImpl implements LanguageDefinitions {
     string,
     LanguageDefinition | typeof LANGUAGE_UNDEFINED
   > = new Map();
+
+  /**
+   * Loads that have started but not finished, by language id. A document
+   * opening and an editor becoming visible both ask for its language at once,
+   * and the VS Code parse-tree extension loads a second copy of a grammar when
+   * asked again before the first load finishes. A tree parsed with one copy can
+   * then never be reparsed with the other, so that document keeps a stale tree
+   * and tree-sitter scopes stop matching. Sharing the in-flight load means we
+   * ask for each grammar once.
+   */
+  private pendingLoads: Map<string, Promise<void>> = new Map();
   private disposables: Disposable[] = [];
 
   private constructor(
@@ -124,14 +135,32 @@ export class LanguageDefinitionsImpl implements LanguageDefinitions {
       return;
     }
 
-    const definition = await LanguageDefinition.create(
-      this.ide,
-      this.treeSitterQueryProvider,
-      this.treeSitter,
-      languageId,
-    );
+    let pendingLoad = this.pendingLoads.get(languageId);
 
-    this.languageDefinitions.set(languageId, definition ?? LANGUAGE_UNDEFINED);
+    if (pendingLoad == null) {
+      pendingLoad = this.createLanguageDefinition(languageId);
+      this.pendingLoads.set(languageId, pendingLoad);
+    }
+
+    await pendingLoad;
+  }
+
+  private async createLanguageDefinition(languageId: string): Promise<void> {
+    try {
+      const definition = await LanguageDefinition.create(
+        this.ide,
+        this.treeSitterQueryProvider,
+        this.treeSitter,
+        languageId,
+      );
+
+      this.languageDefinitions.set(
+        languageId,
+        definition ?? LANGUAGE_UNDEFINED,
+      );
+    } finally {
+      this.pendingLoads.delete(languageId);
+    }
   }
 
   private async reloadLanguageDefinitions(): Promise<void> {
