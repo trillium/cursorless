@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cursorless in the browser</title>
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 2rem auto;
+        max-width: 880px;
+        padding: 0 1rem;
+      }
+      #doc {
+        font:
+          16px/1.9 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        border: 1px solid #888;
+        padding: 0.75rem;
+        border-radius: 6px;
+        min-height: 3rem;
+      }
+      /* Hat and selection styles come from @cursorless/lib-embed's hatCss(), added by src/main.ts. */
+      /* JSON token colors from VS Code's Light+ theme (light_vs.json). */
+      .json-key {
+        color: #0451a5;
+      }
+      .json-str {
+        color: #a31515;
+      }
+      .json-num {
+        color: #098658;
+      }
+      .json-lit {
+        color: #0000ff;
+      }
+      input[type="text"],
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        font-family: ui-monospace, monospace;
+      }
+      pre {
+        background: #8881;
+        padding: 0.5rem;
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        border: 1px solid #8886;
+        padding: 0.2rem 0.5rem;
+        text-align: left;
+      }
+      #status.err {
+        color: #c00;
+      }
+      #status.ok {
+        color: #080;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cursorless in the browser</h1>
+    <p>
+      The Cursorless engine (<code>lib-engine</code>) running in this tab with a
+      fake IDE, through <code>@cursorless/lib-embed</code>. No server.
+    </p>
+    <label
+      >Document <textarea id="text" rows="2">hello bat world bar</textarea>
+    </label>
+    <button id="load">Load text</button>
+    <h3>Editor</h3>
+    <div id="doc"></div>
+    <h3>Command</h3>
+    <input
+      type="text"
+      id="cmd"
+      placeholder="e.g. take air · chuck bat · change blue odd"
+      autocomplete="off"
+    />
+    <button id="run">Run</button> <span id="status"></span>
+    <details open>
+      <summary>Phrase → JSON table</summary>
+      <table>
+        <tr>
+          <th>Phrase</th>
+          <th>Action</th>
+        </tr>
+        <tr>
+          <td><code>take [color] &lt;letter&gt;</code></td>
+          <td>setSelection</td>
+        </tr>
+        <tr>
+          <td><code>chuck [color] &lt;letter&gt;</code></td>
+          <td>remove</td>
+        </tr>
+        <tr>
+          <td><code>change [color] &lt;letter&gt;</code></td>
+          <td>clearAndSetSelection</td>
+        </tr>
+      </table>
+      <p>
+        Letters: air bat cap drum each fine gust harp sit jury crunch look made
+        near odd pit quench red sun trap urge vest whale plex yank zip. Colors:
+        blue green red pink yellow. The engine picks which letter of each word
+        wears a hat (the dots above the text).
+      </p>
+    </details>
+    <details>
+      <summary>
+        Raw JSON (paste a full command; starts with <code>{</code>)
+      </summary>
+      <textarea id="json" rows="8"></textarea
+      ><button id="runjson">Run JSON</button>
+    </details>
+    <h3>Last command JSON</h3>
+    <pre id="last"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
