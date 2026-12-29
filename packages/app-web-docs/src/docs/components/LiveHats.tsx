@@ -1,16 +1,34 @@
 import BrowserOnly from "@docusaurus/BrowserOnly";
 import { useColorMode } from "@docusaurus/theme-common";
-import type { CursorlessSession } from "@cursorless/lib-embed";
-import { hatCss, hatsByLine } from "@cursorless/lib-embed/hats";
-import { renderLine } from "@cursorless/lib-embed/dom";
 import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
+import type { CursorlessSession, SessionState } from "@cursorless/lib-embed";
+import { renderLine } from "@cursorless/lib-embed/dom";
+import { hatCss, hatsByLine } from "@cursorless/lib-embed/hats";
 import styles from "./LiveHats.module.css";
 
 interface Props {
   initialText: string;
   initialPhrase?: string;
 }
+
+/** What the text box draws, read from the session after every command. */
+interface View {
+  state: SessionState;
+  selections: CursorlessSession["ide"]["editor"]["selections"];
+}
+
+// The engine is a separate chunk, fetched only once the page is shown; drawing
+// hats needs only the engine-free ./hats and ./dom entries.
+function loadEngine() {
+  return import("@cursorless/lib-embed");
+}
+
+function readView(session: CursorlessSession): View {
+  return { state: session.state(), selections: session.ide.editor.selections };
+}
+
+const fallback = <p>Loading the Cursorless demo…</p>;
 
 function LiveHatsInner({
   initialText,
@@ -19,20 +37,17 @@ function LiveHatsInner({
   const { colorMode } = useColorMode();
   const textRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<CursorlessSession>();
+  const [view, setView] = useState<View>();
   const [phrase, setPhrase] = useState(initialPhrase);
   const [message, setMessage] = useState("Loading the Cursorless engine…");
   // Phrases that work on the hats the engine actually assigned, so the hint
   // never names a letter that has no hat.
   const [examples, setExamples] = useState<string[]>([]);
-  // Bumped after every command so the text is redrawn from the session.
-  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      // The engine is a separate chunk, fetched only once the page is shown;
-      // drawing hats needs only the engine-free ./hats and ./dom entries.
-      const { createSession, ALPHABET } = await import("@cursorless/lib-embed");
+      const { createSession, ALPHABET } = await loadEngine();
       const created = await createSession(initialText, {
         cursor: { line: 0, character: 0 },
       });
@@ -54,6 +69,7 @@ function LiveHatsInner({
         const verbs = ["take", "chuck", "change"];
         setExamples(found.map((word, i) => `"${verbs[i]} ${word}"`));
         setSession(created);
+        setView(readView(created));
         setMessage(`Cursorless assigned ${hats.length} hats. Try a phrase.`);
       }
     })();
@@ -64,12 +80,12 @@ function LiveHatsInner({
 
   useEffect(() => {
     const container = textRef.current;
-    if (container == null || session == null) {
+    if (container == null || view == null) {
       return;
     }
-    const { text, hats } = session.state();
+    const { text, hats } = view.state;
     const byLine = hatsByLine(hats);
-    const selections = session.ide.editor.selections;
+    const { selections } = view;
     container.textContent = "";
     for (const [i, line] of text.split("\n").entries()) {
       const div = container.ownerDocument.createElement("div");
@@ -87,7 +103,7 @@ function LiveHatsInner({
       });
       container.append(div);
     }
-  }, [session, revision, colorMode]);
+  }, [view, colorMode]);
 
   async function run(): Promise<void> {
     if (session == null) {
@@ -99,7 +115,7 @@ function LiveHatsInner({
         ? `"${phrase}" ran.`
         : `${result.error} Try ${examples.join(", ")}.`,
     );
-    setRevision((r) => r + 1);
+    setView(readView(session));
   }
 
   return (
@@ -133,10 +149,15 @@ function LiveHatsInner({
  * The real Cursorless engine on a short text, in the page. Say `take`, `chuck`
  * or `change` plus a hat, such as `take air`.
  */
-export function LiveHats(props: Props): JSX.Element {
+export function LiveHats({ initialText, initialPhrase }: Props): JSX.Element {
   return (
-    <BrowserOnly fallback={<p>Loading the Cursorless demo…</p>}>
-      {() => <LiveHatsInner {...props} />}
+    <BrowserOnly fallback={fallback}>
+      {() => (
+        <LiveHatsInner
+          initialText={initialText}
+          initialPhrase={initialPhrase}
+        />
+      )}
     </BrowserOnly>
   );
 }
