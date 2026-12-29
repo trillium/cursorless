@@ -1,1 +1,0 @@
-export { GenerateSnippet } from "./GenerateSnippet";

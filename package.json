@@ -1,69 +1,15 @@
 {
-  "name": "cursorless",
+  "name": "@cursorless/lib-embed",
   "version": "0.1.0",
-  "description": "The root of the Cursorless monorepo",
+  "description": "The Cursorless engine for any JavaScript host (web page, Electron, worker, Node): an in-memory editor session, hat drawing and a small phrase grammar. Built files only.",
   "license": "MIT",
-  "packageManager": "pnpm@10.30.3",
   "type": "module",
-  "engines": {
-    "node": ">=24.22.0"
+  "repository": "github:trillium/cursorless",
+  "exports": {
+    ".": "./dist/index.js",
+    "./dom": "./dist/dom.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "pnpm -r build",
-    "clean": "pnpm -r clean",
-    "typecheck": "pnpm -r typecheck",
-    "lint:meta": "pnpm meta-updater --test",
-    "lint:syncpack": "syncpack lint",
-    "lint:ts": "oxlint -c oxlint.config.mts --deny-warnings .",
-    "lint:style": "stylelint --ignore-path .gitignore \"**/*.{css,scss}\"",
-    "lint:fmt": "oxfmt --check .",
-    "lint": "pnpm typecheck &&pnpm lint:meta && pnpm lint:syncpack && pnpm lint:ts && pnpm lint:style && pnpm lint:fmt",
-    "fix:meta": "pnpm meta-updater && pnpm -r exec oxfmt tsconfig.json package.json",
-    "fix:syncpack": "syncpack fix",
-    "fix:ts": "oxlint -c oxlint.config.mts --fix .",
-    "fix:style": "stylelint --ignore-path .gitignore --fix \"**/*.{css,scss}\"",
-    "fix:fmt": "oxfmt .",
-    "fix": "pnpm fix:meta && pnpm fix:syncpack && pnpm fix:ts && pnpm fix:style && pnpm fix:fmt",
-    "init-vscode-sandbox": "pnpm -F @cursorless/app-vscode init-launch-sandbox",
-    "meta-updater": "env NODE_OPTIONS=--import=tsx meta-updater",
-    "preinstall": "npx only-allow pnpm",
-    "test": "pnpm -r test",
-    "test:subset": "pnpm -r test:subset",
-    "test:update": "pnpm -r test:update",
-    "test:update:subset": "pnpm -r test:update:subset",
-    "generate-grammar": "pnpm -r generate-grammar",
-    "transform-recorded-tests": "pnpm exec ./packages/lib-common/scripts/c-tsx.js ./packages/lib-engine/src/scripts/transformRecordedTests/index.ts"
-  },
-  "devDependencies": {
-    "@pnpm/meta-updater": "^2.0.6",
-    "@types/node": "^26.6.6",
-    "esbuild": "^0.28.2",
-    "eslint-plugin-mocha": "^12.0.2",
-    "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0",
-    "oxlint-tsgolint": "^7.0.2007",
-    "stylelint": "^18.0.0",
-    "stylelint-config-standard": "^41.0.0",
-    "stylelint-config-standard-scss": "^18.0.0",
-    "syncpack": "^15.3.3",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "@types/nearley@2.11.5": "resources/patches/@types__nearley@2.11.5.patch",
-      "nearley@2.20.1": "resources/patches/nearley@2.20.1.patch"
-    },
-    "overrides": {
-      "@swc/helpers": "^0.5.17",
-      "@yarnpkg/shell>cross-spawn": "7.0.6"
-    },
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "@pnpm/lockfile-file>@pnpm/logger": "^1001.0.1",
-        "@pnpm/fetch>@pnpm/logger": "^1001.0.1",
-        "@pnpm/core-loggers>@pnpm/logger": "^1001.0.1"
-      }
-    }
-  }
+  "files": ["dist"]
 }

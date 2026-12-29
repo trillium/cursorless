@@ -1,7 +1,0 @@
-match value { }
----
-
-[Content] =
-[Domain] = 0:13-0:14
-               >-<
-0| match value { }

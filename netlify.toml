@@ -1,7 +1,0 @@
-# Netlify configuration file for building and deploying the Cursorless website.
-# Read by Netlify GitHub app.
-# https://app.netlify.com/projects/cursorless/deploys
-
-[build]
-command = "./resources/scripts/build-and-assemble-website.sh"
-publish = "dist/app-web"

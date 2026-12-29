@@ -1,9 +1,0 @@
-void main() {
-    switch (value) { }
-}
----
-
-[Content] =
-[Domain] = 1:20-1:21
-                      >-<
-1|     switch (value) { }
