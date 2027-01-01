@@ -17,19 +17,22 @@
   "scripts": {
     "typecheck": "tsc",
     "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
-    "build": "pnpm generate && rm -rf ./dist && esbuild ./src/index.ts ./src/hats.ts ./src/dom.ts ./src/queries.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --external:fs/promises --external:module --external:fs --external:path --external:url --minify --sourcemap --outdir=./dist",
+    "build": "pnpm generate && tsup",
     "generate": "node scripts/generateQueries.mjs"
   },
   "dependencies": {
-    "@cursorless/command-visualizer": "workspace:*",
-    "@cursorless/lib-common": "workspace:*",
-    "@cursorless/lib-engine": "workspace:*",
+    "vscode-uri": "^3.2.0",
     "web-tree-sitter": "^0.27.2"
   },
   "devDependencies": {
+    "@cursorless/command-visualizer": "workspace:*",
+    "@cursorless/lib-common": "workspace:*",
+    "@cursorless/lib-engine": "workspace:*",
     "@cursorless/tree-sitter-wasms": "^0.12.0",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
-    "tsx": "^4.23.15"
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

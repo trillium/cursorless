@@ -1,0 +1,10 @@
+{
+  "versionGroups": [
+    {
+      "label": "lib-embed builds its declarations with tsup, whose bundler needs the TypeScript 5 JavaScript API that TypeScript 7 does not have",
+      "packages": ["@cursorless/lib-embed"],
+      "dependencies": ["typescript"],
+      "isIgnored": true
+    }
+  ]
+}
