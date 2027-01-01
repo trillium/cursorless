@@ -3,6 +3,8 @@ sidebar_group: Customization
 sidebar_position: 1
 ---
 
+import { LiveHats } from "../components/LiveHats";
+
 # Hat assignment
 
 Every time you move your cursor, edit a document, or scroll, Cursorless assigns hats to the tokens in each visible editor. When selecting hats, Cursorless attempts to give "good" hats to tokens near your cursor, while at the same time keeping hats from moving around too much.
@@ -15,6 +17,12 @@ Hats are considered "good" that require fewer syllables to say, so for example, 
 | colored dot   | `"blue air"`        | 1       |
 | gray shape    | `"fox air"`         | 1       |
 | colored shape | `"blue fox air"`    | 2       |
+
+Try it below. This is the real Cursorless engine, running in your browser on a short piece of text. Say `take air` to select the token with the gray dot on `a`, `chuck` to delete a token, or `change` to replace it. Where a letter wears a colored hat, say the color first, such as `take blue air`. Hats in the page are drawn with the same shapes and colors as in VS Code.
+
+<LiveHats initialText={"const value = compute(alpha, beta);\nreturn value + offset;"} />
+
+The demo understands only `take`, `chuck` and `change` followed by a hat. Language-aware scopes such as `funk` or `word` need the full Cursorless install.
 
 ## The algorithm
 
