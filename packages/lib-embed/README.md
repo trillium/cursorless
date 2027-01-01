@@ -7,13 +7,15 @@ and commands without VS Code.
 
 ## Entry points
 
-| Import                      | What                                                                                                                         | Needs                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `@cursorless/lib-embed`     | `createSession`, hat data (`hatCss`, `hatSvg`, `hatColor`, `hatShapes`, `hatsByLine`, `defaultHatStyles`), `phraseToCommand` | nothing: no DOM, no Node APIs              |
-| `@cursorless/lib-embed/dom` | `hatElement`, `renderLine`: draw hats into elements                                                                          | a `Document` you pass in (no globals read) |
+| Import                          | What                                                                                                                         | Needs                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `@cursorless/lib-embed`         | `createSession`, hat data (`hatCss`, `hatSvg`, `hatColor`, `hatShapes`, `hatsByLine`, `defaultHatStyles`), `phraseToCommand` | nothing: no DOM, no Node APIs              |
+| `@cursorless/lib-embed/dom`     | `hatElement`, `renderLine`: draw hats into elements                                                                          | a `Document` you pass in (no globals read) |
+| `@cursorless/lib-embed/queries` | `queryProvider`: Cursorless's `resources/queries/*.scm` files, inlined (about 41 KB gzip)                                    | nothing; only needed to parse code         |
 
-- `createSession(text, { hatStyles?, cursor? })` starts `lib-engine` on one
-  plaintext document (`FakeIDE` + `InMemoryTextEditor`) and allocates hats.
+- `createSession(text, { hatStyles?, cursor?, languageId?, treeSitter?, treeSitterQueryProvider? })`
+  starts `lib-engine` on one document (plaintext unless `languageId` says
+  otherwise) (`FakeIDE` + `InMemoryTextEditor`) and allocates hats.
   `state()` gives the text, the selected text and the hats (style, line,
   character, letter); `runCommand(command)` and `runPhrase("take air")` run a
   command and re-allocate hats; `allocateHats()` re-allocates after you change
@@ -36,6 +38,48 @@ and commands without VS Code.
   - web page: `<script type="module">import { createSession } from "/vendor/lib-embed/index.js"</script>`
   - Electron renderer: the same, from the app's own files (no Node integration needed)
   - Electron main, a worker, or Node: `await import("…/dist/index.js")`
+
+## Parsing code
+
+Without a parser a session only knows plaintext scopes (token, line,
+paragraph...). Scopes that need syntax (`take funk`, `take state`, `chuck arg`)
+need a parser and Cursorless's queries, passed to `createSession`:
+
+- `WebTreeSitter` (from `@cursorless/lib-embed`) wraps `web-tree-sitter`. Give it
+  the URL of `web-tree-sitter.wasm` (the runtime) and, per language id, a grammar
+  `.wasm` as a URL or bytes. It parses each document version once.
+- `queryProvider` (from `@cursorless/lib-embed/queries`) serves the `.scm`
+  files. It is a separate entry so pages that do not parse never load it.
+- Grammar files come from `@cursorless/tree-sitter-wasms` (`out/tree-sitter-<name>.wasm`,
+  e.g. `tree-sitter-typescript.wasm` for `typescript`). Host them yourself.
+
+```ts
+import { WebTreeSitter, createSession } from "@cursorless/lib-embed";
+import { queryProvider } from "@cursorless/lib-embed/queries";
+
+const session = await createSession(code, {
+  languageId: "typescript",
+  treeSitter: new WebTreeSitter({
+    runtime: "/vendor/web-tree-sitter.wasm",
+    grammars: { typescript: "/vendor/tree-sitter-typescript.wasm" },
+  }),
+  treeSitterQueryProvider: queryProvider,
+});
+await session.runCommand(takeFunkCommand); // selects the containing function
+```
+
+Host by host:
+
+- **Web page**: pass URLs as above; serve `.wasm` as `application/wasm`. A
+  bundler's asset import (Vite's `?url`) gives the URL. `app-web-demo` does this.
+- **Electron renderer**: the same URLs, from the app's own files. A strict
+  Content-Security-Policy needs `'wasm-unsafe-eval'` in `script-src`, or
+  WebAssembly will not compile.
+- **Electron main, a worker or Node**: omit `runtime` (the package finds its own
+  file) and pass file paths or `Uint8Array` bytes as grammars. Node needs no flags.
+
+Only the languages you list in `grammars` are parsed; other languages stay on
+plaintext scopes.
 
 The build is `--platform=neutral`: it uses no Node built-ins and reads no DOM
 globals when imported. TypeScript types are only in `src/` for now.
