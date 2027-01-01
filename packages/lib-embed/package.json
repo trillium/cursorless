@@ -15,7 +15,6 @@
   "scripts": {
     "typecheck": "tsc",
     "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
-    "test": "pnpm generate && tsx --test src/*.test.ts",
     "build": "pnpm generate && rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts ./src/queries.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --external:fs/promises --external:module --external:fs --external:path --external:url --minify --sourcemap --outdir=./dist",
     "generate": "node scripts/generateQueries.mjs"
   },

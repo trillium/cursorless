@@ -5,9 +5,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { test } from "node:test";
 import { LATEST_VERSION } from "@cursorless/lib-common";
-import { queryProvider } from "./queries";
+import type { RawTreeSitterQueryProvider } from "@cursorless/lib-common";
 import { createSession } from "./session";
 import { WebTreeSitter } from "./webTreeSitter";
 
@@ -47,6 +46,10 @@ function command(actionName: string, scopeType: string, spokenForm: string) {
   };
 }
 
+// The queries module is generated from resources/queries and not committed, so
+// a checkout that has not built yet writes it here first.
+let queryProvider: RawTreeSitterQueryProvider;
+
 function typescriptSession() {
   return createSession(text, {
     cursor: { line: 1, character: 10 },
@@ -60,31 +63,40 @@ function typescriptSession() {
   });
 }
 
-test("take funk selects the containing function", async () => {
-  const session = await typescriptSession();
-  const result = await session.runCommand(
-    command("setSelection", "namedFunction", "take funk"),
-  );
-  assert.ok(result.ok);
-  assert.deepEqual(result.state.selections, [
-    "function alpha(a: number) {\n  const b = a + 1;\n  return b;\n}",
-  ]);
-});
+suite("lib-embed/parsing", () => {
+  suiteSetup(async () => {
+    // A variable specifier, because the script is plain JavaScript without types.
+    const generator = "../scripts/generateQueries.mjs";
+    await import(generator);
+    ({ queryProvider } = await import("./queries"));
+  });
 
-test("take state selects the containing statement", async () => {
-  const session = await typescriptSession();
-  const result = await session.runCommand(
-    command("setSelection", "statement", "take state"),
-  );
-  assert.ok(result.ok);
-  assert.deepEqual(result.state.selections, ["const b = a + 1;"]);
-});
+  test("take funk selects the containing function", async () => {
+    const session = await typescriptSession();
+    const result = await session.runCommand(
+      command("setSelection", "namedFunction", "take funk"),
+    );
+    assert.ok(result.ok);
+    assert.deepEqual(result.state.selections, [
+      "function alpha(a: number) {\n  const b = a + 1;\n  return b;\n}",
+    ]);
+  });
 
-test("chuck state removes the containing statement", async () => {
-  const session = await typescriptSession();
-  const result = await session.runCommand(
-    command("remove", "statement", "chuck state"),
-  );
-  assert.ok(result.ok);
-  assert.equal(result.state.text, text.replace("  const b = a + 1;\n", ""));
+  test("take state selects the containing statement", async () => {
+    const session = await typescriptSession();
+    const result = await session.runCommand(
+      command("setSelection", "statement", "take state"),
+    );
+    assert.ok(result.ok);
+    assert.deepEqual(result.state.selections, ["const b = a + 1;"]);
+  });
+
+  test("chuck state removes the containing statement", async () => {
+    const session = await typescriptSession();
+    const result = await session.runCommand(
+      command("remove", "statement", "chuck state"),
+    );
+    assert.ok(result.ok);
+    assert.equal(result.state.text, text.replace("  const b = a + 1;\n", ""));
+  });
 });
