@@ -1,14 +1,17 @@
 // The web demo page: a document, its hats and a command box, all from
 // @cursorless/lib-embed. This file is only the page's wiring.
 
+import runtimeUrl from "web-tree-sitter/web-tree-sitter.wasm?url";
 import type { CursorlessSession, RunResult } from "@cursorless/lib-embed";
 import {
+  WebTreeSitter,
   createSession,
   hatCss,
   hatsByLine,
   phraseToCommand,
 } from "@cursorless/lib-embed";
 import { renderLine } from "@cursorless/lib-embed/dom";
+import typescriptGrammarUrl from "@cursorless/tree-sitter-wasms/out/tree-sitter-typescript.wasm?url";
 
 let session: CursorlessSession;
 const $ = <T extends HTMLElement>(id: string) =>
@@ -18,8 +21,22 @@ const style = document.createElement("style");
 style.textContent = hatCss();
 document.head.append(style);
 
-async function load(text: string) {
-  session = await createSession(text);
+/** Code scopes (take funk, take state) need a parser; plaintext needs none. */
+async function load(text: string, languageId = "plaintext") {
+  if (languageId === "typescript") {
+    // The queries are a separate chunk, fetched only when code is parsed.
+    const { queryProvider } = await import("@cursorless/lib-embed/queries");
+    session = await createSession(text, {
+      languageId,
+      treeSitter: new WebTreeSitter({
+        runtime: runtimeUrl,
+        grammars: { typescript: typescriptGrammarUrl },
+      }),
+      treeSitterQueryProvider: queryProvider,
+    });
+  } else {
+    session = await createSession(text);
+  }
   render();
 }
 
@@ -127,7 +144,11 @@ $("runjson").addEventListener("click", () => {
 });
 $("load").addEventListener(
   "click",
-  () => void load($<HTMLTextAreaElement>("text").value),
+  () =>
+    void load(
+      $<HTMLTextAreaElement>("text").value,
+      $<HTMLSelectElement>("language").value,
+    ),
 );
 
 (globalThis as unknown as Record<string, unknown>).__cursorless = {

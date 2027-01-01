@@ -13,7 +13,9 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@cursorless/lib-embed": "workspace:*"
+    "@cursorless/lib-embed": "workspace:*",
+    "@cursorless/tree-sitter-wasms": "^0.12.0",
+    "web-tree-sitter": "^0.27.2"
   },
   "devDependencies": {
     "playwright": "^1.49.0",

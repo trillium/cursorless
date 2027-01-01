@@ -166,6 +166,43 @@ if (shots) {
   await page.screenshot({ path: `${shots}/4-error.png` });
 }
 
+// Ask: "take funk in the browser test". A TypeScript document needs the parser
+// and Cursorless's queries, both loaded in the page; the cursor starts at 0:0.
+await page.selectOption("#language", "typescript");
+await page.fill(
+  "#text",
+  "function alpha(a: number) {\n  return a;\n}\n\nfunction beta() {}\n",
+);
+await page.click("#load");
+await page.waitForFunction(() =>
+  document.querySelector("#doc").textContent.includes("beta"),
+);
+// The phrase box has no scope words, so "take funk" goes in as its command JSON.
+await type(
+  JSON.stringify({
+    version: 7,
+    spokenForm: "take funk",
+    usePrePhraseSnapshot: false,
+    action: {
+      name: "setSelection",
+      target: {
+        type: "primitive",
+        modifiers: [
+          { type: "containingScope", scopeType: { type: "namedFunction" } },
+        ],
+      },
+    },
+  }),
+);
+assert.match(await page.textContent("#status"), /^ok/u);
+st = await hat();
+assert.deepEqual(st.selections, [
+  "function alpha(a: number) {\n  return a;\n}",
+]);
+if (shots) {
+  await page.screenshot({ path: `${shots}/5-take-funk.png` });
+}
+
 assert.deepEqual(errors, []);
 console.log("e2e ok");
 await browser.close();
