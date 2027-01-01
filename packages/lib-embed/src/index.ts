@@ -28,3 +28,8 @@ export {
   type Theme,
 } from "./hats";
 export { ACTIONS, ALPHABET, COLORS, phraseToCommand } from "./phrases";
+export {
+  WebTreeSitter,
+  type GrammarSource,
+  type WebTreeSitterOptions,
+} from "./webTreeSitter";
