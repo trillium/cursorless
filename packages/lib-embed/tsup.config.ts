@@ -7,7 +7,6 @@ export default defineConfig({
   platform: "neutral",
   target: "es2022",
   splitting: true,
-  sourcemap: true,
   minify: true,
   clean: true,
   // lib-common, lib-engine and command-visualizer are not published, so the

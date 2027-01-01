@@ -59,7 +59,11 @@ export function updatePackageJson(
       !Array.isArray(input.exports)
         ? input.exports
         : {};
-    exports["."] = LIB_ENTRY_POINT;
+    // A package with a `files` list is packed for use outside this repo (see
+    // lib-embed) and maps its own entry points to dist.
+    if (input.files == null) {
+      exports["."] = LIB_ENTRY_POINT;
+    }
     input.exports = exports;
   } else {
     delete input.types;
@@ -170,6 +174,7 @@ function sortFields(obj: Record<string, any>): Record<string, any> {
     "types",
     "bin",
     "exports",
+    "files",
     "engines",
     "extensionKind",
     "categories",
