@@ -7,13 +7,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./dom": "./src/dom.ts",
+    "./queries": "./src/queries.ts",
     "./dist/index.js": "./dist/index.js",
-    "./dist/dom.js": "./dist/dom.js"
+    "./dist/dom.js": "./dist/dom.js",
+    "./dist/queries.js": "./dist/queries.js"
   },
   "scripts": {
-    "typecheck": "tsc",
-    "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
-    "build": "rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --external:fs/promises --external:module --external:fs --external:path --external:url --minify --sourcemap --outdir=./dist"
+    "generate": "node scripts/generateQueries.mjs",
+    "typecheck": "pnpm generate && tsc",
+    "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo ./src/queries.generated.ts",
+    "build": "pnpm generate && rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts ./src/queries.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --external:fs/promises --external:module --external:fs --external:path --external:url --minify --sourcemap --outdir=./dist"
   },
   "dependencies": {
     "@cursorless/command-visualizer": "workspace:*",
