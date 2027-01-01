@@ -7,20 +7,27 @@
   "exports": {
     ".": "./src/index.ts",
     "./dom": "./src/dom.ts",
+    "./queries": "./src/queries.ts",
     "./dist/index.js": "./dist/index.js",
-    "./dist/dom.js": "./dist/dom.js"
+    "./dist/dom.js": "./dist/dom.js",
+    "./dist/queries.js": "./dist/queries.js"
   },
   "scripts": {
     "typecheck": "tsc",
     "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
-    "build": "rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --minify --sourcemap --outdir=./dist"
+    "build": "pnpm generate && rm -rf ./dist && esbuild ./src/index.ts ./src/dom.ts ./src/queries.ts --bundle --splitting --format=esm --platform=neutral --main-fields=module,main --target=es2022 --define:process.env.NODE_ENV='\"production\"' --external:fs/promises --external:module --external:fs --external:path --external:url --minify --sourcemap --outdir=./dist",
+    "generate": "node scripts/generateQueries.mjs"
   },
   "dependencies": {
     "@cursorless/command-visualizer": "workspace:*",
     "@cursorless/lib-common": "workspace:*",
-    "@cursorless/lib-engine": "workspace:*"
+    "@cursorless/lib-engine": "workspace:*",
+    "web-tree-sitter": "^0.27.2"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@cursorless/tree-sitter-wasms": "^0.12.0",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
   }
 }

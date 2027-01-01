@@ -218,6 +218,12 @@ importers:
       '@cursorless/lib-embed':
         specifier: workspace:*
         version: link:../lib-embed
+      '@cursorless/tree-sitter-wasms':
+        specifier: ^0.12.0
+        version: 0.12.0
+      web-tree-sitter:
+        specifier: ^0.27.2
+        version: 0.27.2
     devDependencies:
       playwright:
         specifier: ^1.49.0
@@ -455,10 +461,22 @@ importers:
       '@cursorless/lib-engine':
         specifier: workspace:*
         version: link:../lib-engine
+      web-tree-sitter:
+        specifier: ^0.27.2
+        version: 0.27.2
     devDependencies:
+      '@cursorless/tree-sitter-wasms':
+        specifier: ^0.12.0
+        version: 0.12.0
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/lib-engine:
     dependencies:

@@ -12,7 +12,9 @@ import type {
   Hats,
   HatStyleMap,
   Listener,
+  RawTreeSitterQueryProvider,
   TextEditor,
+  TreeSitter,
 } from "@cursorless/lib-common";
 import { FakeIDE, InMemoryTextEditor, Selection } from "@cursorless/lib-common";
 import { createCursorlessEngine } from "@cursorless/lib-engine";
@@ -36,15 +38,19 @@ export class RecordingHats implements Hats {
   }
 }
 
-/** A FakeIDE whose only editor is one in-memory plaintext document. */
+/** A FakeIDE whose only editor is one in-memory document, plaintext unless a language is given. */
 export class InMemoryIDE extends FakeIDE {
   editor: InMemoryTextEditor;
-  constructor(content: string, cursor = { line: 0, character: 0 }) {
+  constructor(
+    content: string,
+    cursor = { line: 0, character: 0 },
+    languageId = "plaintext",
+  ) {
     super();
     const { line, character } = cursor;
     this.editor = new InMemoryTextEditor({
       ide: this,
-      languageId: "plaintext",
+      languageId,
       content,
       selections: [new Selection(line, character, line, character)],
     });
@@ -102,16 +108,28 @@ export interface SessionOptions {
   hatStyles?: HatStyleMap;
   /** Where the cursor sits; hats are ranked by distance from it. */
   cursor?: { line: number; character: number };
+  /** The document's language, e.g. "typescript"; needs treeSitter for code scopes. */
+  languageId?: string;
+  /** A parser for code scopes (funk, state, arg...); none means plaintext scopes only. */
+  treeSitter?: TreeSitter;
+  /** Cursorless's .scm queries, read by file name. */
+  treeSitterQueryProvider?: RawTreeSitterQueryProvider;
 }
 
-/** Starts the engine on `text` and allocates hats. */
+/** Starts the engine on `text` and allocates hats. Code scopes need `treeSitter`. */
 export async function createSession(
   text: string,
   options: SessionOptions = {},
 ): Promise<CursorlessSession> {
-  const ide = new InMemoryIDE(text, options.cursor);
+  const ide = new InMemoryIDE(text, options.cursor, options.languageId);
   const hats = new RecordingHats(options.hatStyles);
-  const engine = await createCursorlessEngine({ ide, hats });
+  const engine = await createCursorlessEngine({
+    ide,
+    hats,
+    treeSitter: options.treeSitter,
+    treeSitterQueryProvider: options.treeSitterQueryProvider,
+  });
+  await engine.loadLanguage(ide.editor.document.languageId);
 
   // FakeIDE emits no change events, so hats are re-allocated by hand.
   const allocateHats = () => engine.hatTokenMap.allocateHats();

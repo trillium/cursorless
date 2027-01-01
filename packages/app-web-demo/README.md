@@ -10,6 +10,9 @@ A page that runs the Cursorless engine in the tab, built on
 The e2e test drives the built page in Chromium. Set `CHROMIUM_PATH` to use a
 Chromium you already have instead of the one Playwright downloads.
 
-Not supported: full spoken forms (they need the Talon phrase layer), scopes
-that need tree-sitter (`word`, `function`, ...), typing text after `change`,
-other actions, more than one document.
+Choosing TypeScript as the language loads a parser, the TypeScript grammar and
+Cursorless's queries, so code scopes work (paste a command's JSON to run
+`take funk`). The phrase box has no scope words.
+
+Not supported: full spoken forms (they need the Talon phrase layer), typing
+text after `change`, other actions, more than one document.
