@@ -38,6 +38,7 @@
   "scripts": {
     "typecheck": "tsc",
     "clean": "rm -rf ./out ./dist ./tsconfig.tsbuildinfo",
+    "test:pack": "node scripts/packCheck.mjs",
     "build": "pnpm generate && tsup",
     "generate": "node scripts/generateQueries.mjs"
   },
