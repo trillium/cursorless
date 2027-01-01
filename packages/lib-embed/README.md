@@ -32,13 +32,23 @@ and commands without VS Code.
 - **Inside this monorepo** (e.g. `app-web-demo`): depend on
   `"@cursorless/lib-embed": "workspace:*"` and import the source; Vite,
   esbuild or tsx compile it.
-- **Outside it** (any page, Electron, Node): `pnpm -F @cursorless/lib-embed build`
-  writes plain ES modules with every dependency inlined to `dist/index.js` and
-  `dist/dom.js` (shared code in a `chunk-*.js` next to them). Load them as
-  modules:
-  - web page: `<script type="module">import { createSession } from "/vendor/lib-embed/index.js"</script>`
+- **Outside it** (any page, Electron, Node): install the package, whose
+  `exports` point at `dist`: plain ES modules with types. The packages it is
+  built from (`lib-common`, `lib-engine`, `command-visualizer`) are inlined into
+  `dist`, declarations included; only `web-tree-sitter` and `vscode-uri` are
+  installed alongside it. `pnpm -F @cursorless/lib-embed build` writes `dist`
+  (`index.js`, `dom.js`, `queries.js`, their `.d.ts` files, and `chunk-*.js`
+  shared code). It is not on npm: the `@cursorless` scope belongs to the
+  upstream project. Install the `.tgz` attached to a
+  [`lib-embed-v*` release](https://github.com/trillium/cursorless/releases)
+  on this fork, or `pnpm -F @cursorless/lib-embed pack`. See
+  [Embedding Cursorless](../app-web-docs/src/docs/contributing/embedding-cursorless.md).
+  - web page: bundle it (Vite, esbuild) or serve `dist` and import it as a module
   - Electron renderer: the same, from the app's own files (no Node integration needed)
-  - Electron main, a worker, or Node: `await import("…/dist/index.js")`
+  - Electron main, a worker, or Node: `await import("@cursorless/lib-embed")`
+- `"source"` export condition: inside this repository the entries also have a
+  `source` condition that reads `src`. Vite (`resolve.conditions`) and tsc
+  (`customConditions`) opt in, as `app-web-demo` does.
 
 ## Parsing code
 
@@ -83,4 +93,6 @@ Only the languages you list in `grammars` are parsed; other languages stay on
 plaintext scopes.
 
 The build is `--platform=neutral`: it uses no Node built-ins and reads no DOM
-globals when imported. TypeScript types are only in `src/` for now.
+globals when imported. `pnpm -F @cursorless/lib-embed test:pack` packs the
+package, installs the tarball in a scratch app, typechecks an import and runs
+`createSession` in Node.

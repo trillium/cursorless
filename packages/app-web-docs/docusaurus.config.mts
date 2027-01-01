@@ -165,7 +165,17 @@ const config: Config = {
     ],
   ],
 
-  plugins: ["docusaurus-plugin-sass"],
+  plugins: [
+    "docusaurus-plugin-sass",
+    () => ({
+      name: "lib-embed-source",
+      // lib-embed's "source" export condition reads src, so the site builds
+      // without lib-embed's dist built first.
+      configureWebpack: () => ({
+        resolve: { conditionNames: ["source", "..."] },
+      }),
+    }),
+  ],
 
   themeConfig: {
     navbar: {

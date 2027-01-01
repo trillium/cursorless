@@ -30,6 +30,9 @@ jobs:
       - name: Lint
         run: pnpm --color lint
 
+      - name: Pack check (lib-embed)
+        run: pnpm --color --filter @cursorless/lib-embed test:pack
+
       - name: Forbid TODO
         run: ./resources/scripts/forbid-todo.sh
 

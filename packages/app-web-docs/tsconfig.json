@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.web.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "customConditions": ["source"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "skipLibCheck": true,
