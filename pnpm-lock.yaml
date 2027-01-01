@@ -459,9 +459,15 @@ importers:
         specifier: ^0.27.2
         version: 0.27.2
     devDependencies:
+      '@cursorless/tree-sitter-wasms':
+        specifier: ^0.12.0
+        version: 0.12.0
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/lib-engine:
     dependencies:
