@@ -46,6 +46,7 @@
   "devDependencies": {
     "@cursorless/command-visualizer": "workspace:*",
     "@cursorless/lib-common": "workspace:*",
+    "@cursorless/lib-embed": "workspace:*",
     "@cursorless/lib-node-common": "workspace:*",
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/types": "^3.10.2",

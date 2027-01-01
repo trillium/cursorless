@@ -10,6 +10,7 @@ and commands without VS Code.
 | Import                          | What                                                                                                                         | Needs                                      |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `@cursorless/lib-embed`         | `createSession`, hat data (`hatCss`, `hatSvg`, `hatColor`, `hatShapes`, `hatsByLine`, `defaultHatStyles`), `phraseToCommand` | nothing: no DOM, no Node APIs              |
+| `@cursorless/lib-embed/hats`    | The hat data above on its own, so a page that only draws hats does not load the engine                                       | nothing: no DOM, no Node APIs              |
 | `@cursorless/lib-embed/dom`     | `hatElement`, `renderLine`: draw hats into elements                                                                          | a `Document` you pass in (no globals read) |
 | `@cursorless/lib-embed/queries` | `queryProvider`: Cursorless's `resources/queries/*.scm` files, inlined (about 41 KB gzip)                                    | nothing; only needed to parse code         |
 
