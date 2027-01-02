@@ -3,6 +3,7 @@ permissions: read-all
 on:
   push:
     branches: ["scratch/grammar-race"]
+concurrency: { group: scratch-grammar-race, cancel-in-progress: true }
 env:
   CURSORLESS_REPO_ROOT: ${{ github.workspace }}
   TEMP_DIR: ${{ github.workspace }}/temp
@@ -12,15 +13,15 @@ env:
   VSCODE_LOGS_DIR: ${{ github.workspace }}/artifacts/logs
 jobs:
   race:
-    name: ${{ matrix.variant }} ${{ matrix.os }} ${{ matrix.shard }}
+    name: ${{ matrix.variant }} ${{ matrix.os }} delay ${{ matrix.delay }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         variant: [before, after]
-        shard: [1, 2]
+        delay: [0, 400]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
@@ -28,15 +29,15 @@ jobs:
         run: git apply --verbose .github/scratch/fix.patch
       - uses: ./.github/actions/setup-node
       - run: pnpm -F '!@cursorless/app-web' -F '!@cursorless/app-web-docs' build
-      - run: bash .github/scratch/loop.sh
+      - run: bash .github/scratch/loop2.sh
         shell: bash
         env:
-          LOOPS: "15"
-          VARIANT: ${{ matrix.variant }}
+          MINUTES: "15"
+          GRAMMAR_DELAY: ${{ matrix.delay }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: race-${{ matrix.variant }}-${{ matrix.os }}-${{ matrix.shard }}
+          name: race2-${{ matrix.variant }}-${{ matrix.os }}-${{ matrix.delay }}
           path: |
             grammar.jsonl
             out-*.log
