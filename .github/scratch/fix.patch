@@ -1,0 +1,49 @@
+diff --git a/packages/lib-vscode-common/src/testUtil/openNewEditor.ts b/packages/lib-vscode-common/src/testUtil/openNewEditor.ts
+index 9c68b261f..9db911bea 100644
+--- a/packages/lib-vscode-common/src/testUtil/openNewEditor.ts
++++ b/packages/lib-vscode-common/src/testUtil/openNewEditor.ts
+@@ -13,15 +13,19 @@ export async function openNewEditor(
+     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+   }
+ 
++  const { clearCache, loadLanguage } = await getTestHelpers();
++
++  // Load the language before the document opens. The parse-tree extension also
++  // loads the grammar of a document that opens, and if both loads overlap the
++  // document can keep a stale tree where tree-sitter scopes aren't found.
++  await loadLanguage(languageId);
++
+   const document = await vscode.workspace.openTextDocument({
+     language: languageId,
+     content,
+   });
+ 
+-  const { clearCache, loadLanguage } = await getTestHelpers();
+-
+   clearCache();
+-  await loadLanguage(languageId);
+ 
+   const editor = await vscode.window.showTextDocument(
+     document,
+@@ -51,6 +55,11 @@ export async function openNewNotebookEditor(
+ ) {
+   await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+ 
++  const { clearCache, loadLanguage } = await getTestHelpers();
++
++  // Load the language before the cells open, as in openNewEditor
++  await loadLanguage(languageId);
++
+   const document = await vscode.workspace.openNotebookDocument(
+     "jupyter-notebook",
+     new vscode.NotebookData(
+@@ -65,9 +74,7 @@ export async function openNewNotebookEditor(
+     ),
+   );
+ 
+-  const { clearCache, loadLanguage } = await getTestHelpers();
+   clearCache();
+-  await loadLanguage(languageId);
+ 
+   // FIXME: There seems to be some timing issue when you create a notebook
+   // editor
